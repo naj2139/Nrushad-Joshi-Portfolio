@@ -1,0 +1,9 @@
+*.o
+src/parta/vecadd0[01]
+src/parta/matmult0[01]
+src/partb/q1_cpu
+src/partb/q2_malloc
+src/partb/q3_unified
+src/partc/c1_naive
+src/partc/c2_tiled
+src/partc/c3_cublas

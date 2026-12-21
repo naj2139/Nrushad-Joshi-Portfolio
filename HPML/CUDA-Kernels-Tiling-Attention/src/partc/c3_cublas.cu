@@ -1,0 +1,129 @@
+#include "common.h"
+#include <cublas_v2.h>
+
+// The same attention built from cuBLAS GEMMs.
+//
+// Both matmuls (Q*K^T and P*V) go through cublasDgemm; only the softmax is a
+// hand-written kernel, since BLAS has none. Q, K, V, S, O are all row-major
+// while cuBLAS is column-major, so each call computes the transposed product,
+// which in memory is the row-major result the next step expects.
+
+#define CUBLAS_CHECK(x) do { \
+    cublasStatus_t _s = (x); \
+    if (_s != CUBLAS_STATUS_SUCCESS) { \
+        fprintf(stderr, "cuBLAS error %d at %s:%d\n", (int)_s, __FILE__, __LINE__); \
+        exit(1); \
+    } \
+} while (0)
+
+// Safe row softmax of S (N x N, row-major) in place, same as c1_naive.cu.
+__global__ void softmax_rows_kernel(int N, double *S)
+{
+    long row = blockIdx.x * blockDim.x + threadIdx.x;
+    if (row < N) {
+        double rowMax = S[row * N + 0];
+        for (int i = 1; i < N; ++i) {
+            rowMax = fmax(rowMax, S[row * N + i]);
+        }
+        double sum = 0.0;
+        for (int i = 0; i < N; ++i) {
+            S[row * N + i] = exp(S[row * N + i] - rowMax);
+            sum += S[row * N + i];
+        }
+        for (int i = 0; i < N; ++i) {
+            S[row * N + i] /= sum;
+        }
+    }
+}
+
+int main(int argc, char **argv)
+{
+    AttnDims a = parseDims(argc, argv);
+    int N = a.N, d = a.d;
+    double scale = 1.0 / sqrt((double)d);
+
+    double *hQ = makeQ(a), *hK = makeK(a), *hV = makeV(a);
+    size_t qkvBytes = (size_t)N * d * sizeof(double);
+    size_t sBytes = (size_t)N * N * sizeof(double);
+
+    double *dQ, *dK, *dV, *dS, *dO;
+    CUDA_CHECK(cudaMalloc(&dQ, qkvBytes));
+    CUDA_CHECK(cudaMalloc(&dK, qkvBytes));
+    CUDA_CHECK(cudaMalloc(&dV, qkvBytes));
+    CUDA_CHECK(cudaMalloc(&dS, sBytes));
+    CUDA_CHECK(cudaMalloc(&dO, qkvBytes));
+    CUDA_CHECK(cudaMemset(dS, 0, sBytes));
+    CUDA_CHECK(cudaMemset(dO, 0, qkvBytes));
+    CUDA_CHECK(cudaMemcpy(dQ, hQ, qkvBytes, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(dK, hK, qkvBytes, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(dV, hV, qkvBytes, cudaMemcpyHostToDevice));
+
+    cublasHandle_t h;
+    CUBLAS_CHECK(cublasCreate(&h));
+
+    // alpha/beta scalars for the two GEMMs (the QK^T GEMM uses scale):
+    const double alpha_s = scale, beta0 = 0.0, alpha1 = 1.0;
+    (void)alpha_s; (void)beta0; (void)alpha1;
+
+    cudaEvent_t startE, stopE;
+    cudaEventCreate(&startE);
+    cudaEventCreate(&stopE);
+    cudaEventRecord(startE);
+
+    // All three steps run inside the timed block.
+
+    // 1. S = scale * Q * K^T  (row-major N x N)
+    //    cuBLAS is column-major, so it sees every row-major matrix X as X^T.
+    //    We ask it for S^T = K * Q^T; a column-major S^T in memory is exactly
+    //    the row-major S we want.
+    CUBLAS_CHECK(cublasDgemm(
+        h,                          // cuBLAS handle
+        CUBLAS_OP_T,                // cuBLAS sees dK as K^T; transpose back to K
+        CUBLAS_OP_N,                // cuBLAS sees dQ as Q^T, already what we need
+        N,                          // rows of the result
+        N,                          // columns of the result
+        d,                          // shared inner dimension
+        &alpha_s,                   // scale = 1/sqrt(d)
+        dK, d,                      // K, row length d
+        dQ, d,                      // Q, row length d
+        &beta0,                     // 0: overwrite S
+        dS, N                       // S, row length N
+    ));
+
+    // 2. softmax over the rows of S
+    softmax_rows_kernel<<<(N + 255) / 256, 256>>>(N, dS);
+
+    // 3. O = P * V  (row-major N x d), computed as O^T = V^T * P^T
+    CUBLAS_CHECK(cublasDgemm(
+        h,                          // cuBLAS handle
+        CUBLAS_OP_N,                // cuBLAS sees dV as V^T, already what we need
+        CUBLAS_OP_N,                // cuBLAS sees dS as P^T, already what we need
+        d,                          // rows of the result
+        N,                          // columns of the result
+        N,                          // shared inner dimension
+        &alpha1,                    // 1: plain product
+        dV, d,                      // V, row length d
+        dS, N,                      // P, row length N
+        &beta0,                     // 0: overwrite O
+        dO, d                       // O, row length d
+    ));
+
+    cudaEventRecord(stopE);
+    cudaEventSynchronize(stopE);
+    float ms = 0.0f;
+    cudaEventElapsedTime(&ms, startE, stopE);
+
+    double *hO = (double *)malloc(qkvBytes);
+    CUDA_CHECK(cudaMemcpy(hO, dO, qkvBytes, cudaMemcpyDeviceToHost));
+    double cs = checksum(hO, (size_t)N * d);
+
+    printf("%.3f,%.3f\n", cs, (double)ms);
+    if ((size_t)N * d <= 4096) dumpOutput(hO, (size_t)N * d);
+    printf("RESULT,program=c3_cublas,N=%d,d=%d,time_ms=%.3f,checksum=%.6f\n",
+           N, d, (double)ms, cs);
+
+    cublasDestroy(h);
+    free(hQ); free(hK); free(hV); free(hO);
+    cudaFree(dQ); cudaFree(dK); cudaFree(dV); cudaFree(dS); cudaFree(dO);
+    return 0;
+}

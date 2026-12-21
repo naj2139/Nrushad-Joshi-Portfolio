@@ -1,5 +1,7 @@
 # Profiling and Accelerating DistilBERT Fine-Tuning in PyTorch
 
+*HW2 of [High Performance Machine Learning (COMS 6998)](../README.md)*
+
 ## Abstract
 
 This project fine-tunes DistilBERT on IMDB sentiment classification with a hand-written PyTorch training loop, then profiles the training step and tries the standard levers for speeding it up. It covers:

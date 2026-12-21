@@ -1,5 +1,7 @@
 # Dot Product Microbenchmarks: C, MKL, and Python on the Roofline
 
+*HW1 of [High Performance Machine Learning (COMS 6998)](../README.md)*
+
 ## Abstract
 
 This project benchmarks five implementations of a single-precision dot product (`R = Σ A[i]·B[i]`) and places every result on a roofline model. The implementations are:
@@ -42,9 +44,9 @@ The full analysis is in the [report](report.pdf). It covers warm-up exclusion an
    pip install numpy matplotlib
    ```
 4. Build and run the C benchmarks with `make run_dp1 run_dp2 run_dp3`, and the Python benchmarks with `bash run_py.sh`.
-5. Generate the roofline plot with `python3 plot_roofline.py`.
+5. Generate the roofline plots by running `roofline_model.ipynb`.
 
-### Benchmark methodology
+### Methodology
 
 - **Input sizes:** N = 10⁶ with 1000 repetitions and N = 3×10⁸ with 20 repetitions, float32 vectors with every element set to 1.0.
 - **Timing:** only the dot-product call is timed, with `clock_gettime(CLOCK_MONOTONIC)` in C and `time.perf_counter()` in Python.
@@ -66,7 +68,7 @@ The full analysis is in the [report](report.pdf). It covers warm-up exclusion an
 | C4 | Python loop | 1.554e-01 | 0.051 | 0.013 | 1,000,000 |
 | C5 | NumPy | 1.35e-04 | 59.358 | 14.840 | 1,000,000 |
 
-![images](images/roofline_1M.png)
+![Roofline, N = 1M](images/roofline_1M.png)
 
 ### N = 300,000,000
 
@@ -78,9 +80,10 @@ The full analysis is in the [report](report.pdf). It covers warm-up exclusion an
 | C4 | Python loop | 4.798e+01 | 0.050 | 0.013 | 300,000,000 |
 | C5 | NumPy | 9.455e-02 | 25.384 | 6.346 | 300,000,000 |
 
-![images](images/roofline_300M.png)
+![Roofline, N = 300M](images/roofline_300M.png)
 
 ## Attribution
+
 This work was completed as part of COMS 6998: High Performance Machine Learning at Columbia University, taught by Dr. Kaoutar El Maghraoui. The assignment provided the dot-product function bodies (`dp` and `dpunroll` in C, `bdp` using MKL's `cblas_sdot`, and `dp` in Python), the NumPy array initialization, and the required output format. The benchmark harnesses, timing code, build setup, and plotting code were developed by author with the assistance of ChatGPT and Claude. Author also used these tools to review my code, understand concepts such as floating-point precision and the roofline model, generate the report, and edit the writing. All benchmarks were run by me, and all results are from my own measurements.
 
 ---

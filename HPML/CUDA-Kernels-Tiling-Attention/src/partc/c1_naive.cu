@@ -1,0 +1,124 @@
+#include "common.h"
+
+// Naive scaled dot-product attention.
+//
+// Compute, for Q, K, V of shape (N, d):
+//   1. scores:  S[i,j] = (1/sqrt(d)) * sum_t Q[i,t] * K[j,t]      (N x N)
+//   2. softmax: row-wise over S, SAFE (subtract the row max before exp)
+//   3. output:  O[i,t] = sum_j P[i,j] * V[j,t]                    (N x d)
+//
+// This is the baseline: it materializes the full N x N score matrix S in
+// global memory and reads it back. That traffic is what c2_tiled.cu removes.
+
+// Fill S (N x N, row-major) with the scaled scores: S[i,j] must end up equal
+// to scale * dot(Q[i,:], K[j,:]), where Q and K are (N, d) row-major. You
+// choose the thread/block decomposition.
+__global__ void scores_kernel(int N, int d, double scale,
+                               const double *Q, const double *K, double *S)
+{
+    int row = blockIdx.y * blockDim.y + threadIdx.y;   // row of S = row of Q
+    int col = blockIdx.x * blockDim.x + threadIdx.x;   // col of S = row of K
+    if (row < N && col < N) {
+        // address = slow_index × stride + fast_index
+        double total = 0.0;
+        for (int k = 0; k < d; ++k) { // dot product
+            total += Q[row * d + k] * K[col * d + k]; // row-major: row*stride + col
+        }
+        S[row * N + col] = total * scale; // scaled score, row-major N x N
+    }
+}
+
+// Replace S in place with its numerically safe row-wise softmax: subtract
+// each row's max before exponentiating, then divide by the row sum. You
+// choose how to parallelize the per-row reduction.
+__global__ void softmax_rows_kernel(int N, double *S){ // One thread per row: safe softmax over S[row][:], in place
+    long row = blockIdx.x * blockDim.x + threadIdx.x;
+    if (row < N) {
+        double rowMax = S[row * N + 0];  // 1. row max
+        for (int i = 1; i < N; ++i) {
+            rowMax = fmax(rowMax, S[row * N + i]);
+        }
+        double sum = 0.0;  // 2. exp(s - max) and row sum
+        for (int i = 0; i < N; ++i) {
+            S[row * N + i] = exp(S[row * N + i] - rowMax);
+            sum += S[row * N + i];
+        }
+        for (int i = 0; i < N; ++i) {  // 3. normalise so row sums to 1
+            S[row * N + i] /= sum;
+        }
+    }
+}
+
+// Fill O (N x d, row-major) with O[i,t] = sum_j P[i,j] * V[j,t], where P is
+// the softmax weights (N x N, row-major) and V is (N, d) row-major. You
+// choose the thread/block decomposition.
+
+// O = P V, one thread per output element
+__global__ void output_kernel(int N, int d, const double *P, const double *V, double *O)
+{
+    int i = blockIdx.y * blockDim.y + threadIdx.y;   
+    int t = blockIdx.x * blockDim.x + threadIdx.x;   
+
+    if (i < N && t < d) {
+        double total = 0.0;
+        for (int j = 0; j < N; ++j) { // loop over keys
+            // address = slow_index × stride + fast_index
+            total += P[i * N + j] * V[j * d + t]; // weight times value
+        }
+        O[i * d + t] = total;
+    }
+}
+
+int main(int argc, char **argv)
+{
+    AttnDims a = parseDims(argc, argv);
+    double scale = 1.0 / sqrt((double)a.d);
+
+    double *hQ = makeQ(a), *hK = makeK(a), *hV = makeV(a);
+    size_t qkvBytes = (size_t)a.N * a.d * sizeof(double);
+    size_t sBytes = (size_t)a.N * a.N * sizeof(double);
+
+    double *dQ, *dK, *dV, *dS, *dO;
+    CUDA_CHECK(cudaMalloc(&dQ, qkvBytes));
+    CUDA_CHECK(cudaMalloc(&dK, qkvBytes));
+    CUDA_CHECK(cudaMalloc(&dV, qkvBytes));
+    CUDA_CHECK(cudaMalloc(&dS, sBytes));
+    CUDA_CHECK(cudaMalloc(&dO, qkvBytes));
+    CUDA_CHECK(cudaMemcpy(dQ, hQ, qkvBytes, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(dK, hK, qkvBytes, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(dV, hV, qkvBytes, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemset(dO, 0, qkvBytes));  // defined output before launch
+
+    cudaEvent_t startE, stopE;
+    cudaEventCreate(&startE);
+    cudaEventCreate(&stopE);
+    cudaEventRecord(startE);
+    // Launch the three kernels in order: scores, row softmax, output.
+
+    dim3 block(16, 16);
+    dim3 grid((a.N + 15) / 16, (a.N + 15) / 16);
+    scores_kernel<<<grid, block>>>(a.N, a.d, scale, dQ, dK, dS);
+    softmax_rows_kernel<<<(a.N + 255) / 256, 256>>>(a.N, dS);
+    grid = dim3((a.d + 15) / 16, (a.N + 15) / 16);
+    output_kernel<<<grid, block>>>(a.N, a.d, dS, dV, dO);
+
+    cudaEventRecord(stopE);
+    cudaEventSynchronize(stopE);
+    float ms = 0.0f;
+    cudaEventElapsedTime(&ms, startE, stopE);
+
+    double *hO = (double *)malloc(qkvBytes);
+    CUDA_CHECK(cudaMemcpy(hO, dO, qkvBytes, cudaMemcpyDeviceToHost));
+    double cs = checksum(hO, (size_t)a.N * a.d);
+
+    // Program output: "checksum,time_ms" with 3 decimals.
+    printf("%.3f,%.3f\n", cs, (double)ms);
+    if ((size_t)a.N * a.d <= 4096) dumpOutput(hO, (size_t)a.N * a.d);
+    // Machine-parseable line.
+    printf("RESULT,program=c1_naive,N=%d,d=%d,time_ms=%.3f,checksum=%.6f\n",
+           a.N, a.d, (double)ms, cs);
+
+    free(hQ); free(hK); free(hV); free(hO);
+    cudaFree(dQ); cudaFree(dK); cudaFree(dV); cudaFree(dS); cudaFree(dO);
+    return 0;
+}
