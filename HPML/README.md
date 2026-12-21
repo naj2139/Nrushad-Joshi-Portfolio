@@ -14,7 +14,9 @@ Four projects from COMS 6998: High Performance Machine Learning at Columbia Univ
 Every project folder has its code, its results, and a README with the same sections: Abstract, Experimental setup, Results, and Attribution.
 
 ## AI use
+
 AI tools were used extensively for drafting the written analysis, understanding concepts, solving code errors, and generating code. All results are from the author's own runs.
+
 ---
 
 *Nrushad Joshi, Columbia University*
