@@ -1,5 +1,7 @@
 # Kernel Fusion on the GPU: Layout Conversion + Per-Channel Affine
 
+*HW2 of [Heterogeneous Computing (EECS E4750)](../README.md)*
+
 ## Abstract
 
 This project implements a fused layout conversion and per-channel affine transform (`Y[n, c] = gamma[c] * X[c, n] + beta[c]`) in both CUDA (via PyCUDA) and OpenCL (via PyOpenCL). It converts a channel-major `(C, N)` tensor to batch-major `(N, C)` while applying a folded BatchNorm scale and shift. Three implementations are compared against a NumPy CPU baseline:
@@ -48,7 +50,7 @@ The full analysis is in the [report](report.pdf). It covers launch structure, th
 
 Nsight Compute 2024.3 supports Volta and newer GPUs only, so Pascal cards such as the Tesla P4 cannot be profiled with it.
 
-### Benchmark methodology
+### Methodology
 
 - **Benchmark sweep:** C = 128, N = 10¹ to 10⁶, float32, each time averaged over 5 runs.
 - **Aspect-ratio sweep:** C·N fixed at 2²⁴ (64 MiB per array), C = 32 to 32,768, averaged over 5 runs.
@@ -137,7 +139,7 @@ The fused kernel's load ratio of 22.67 is a weighted average over all its global
 
 ## Attribution
 
-This work was completed as a homework assignment for EECS E4750: Heterogeneous Computing for Signal and Data Processing at Columbia University, taught by Prof. Zoran Kostić. The assignment template, test harness, and benchmarking code were provided by the course. The CUDA and OpenCL kernels and all host code were developed by the author. This report was written with the assistance of AI; all experimental results were produced and verified by the author.
+This work was completed as a homework assignment for EECS E4750: Heterogeneous Computing for Signal and Data Processing at Columbia University, taught by Prof. Zoran Kostić. The assignment template, test harness, and benchmarking code were provided by the course. The CUDA and OpenCL kernels and all host code were developed by the author. All results are from the author's own measurements.
 
 ---
 
