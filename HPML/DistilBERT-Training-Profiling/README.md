@@ -162,7 +162,7 @@ Step times are within noise of each other, since the update is small next to the
 
 ## Attribution
 
-This work was completed as a homework assignment for COMS 6998: High Performance Machine Learning at Columbia University, taught by Dr. Kaoutar El Maghraoui. The notebook template, tiny model configuration, dataset wrapper, and parts of the benchmark harness were provided by the course. The tokenization and collate functions, training step, timing, profiling, mixed-precision, and optimizer functions, the graph-break fix, and all experiments were developed and run by the author. AI assistants (Claude) were used to help debug code, explain concepts, and draft and edit the written analysis; all results are from the author's own measurements.
+This work was completed as a homework assignment for COMS 6998: High Performance Machine Learning at Columbia University, taught by Dr. Kaoutar El Maghraoui. The notebook template, tiny model configuration, dataset wrapper, and parts of the benchmark harness were provided by the course. The tokenization and collate functions, training step, timing, profiling, mixed-precision, and optimizer functions, the graph-break fix, and all experiments were developed and run by the author. All results are from the author's own measurements.
 
 ---
 

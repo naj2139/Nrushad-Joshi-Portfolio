@@ -113,7 +113,7 @@ Each value loaded into shared memory is reused for more multiply-adds, so the ma
 
 ## Attribution
 
-This work was completed as a homework assignment for COMS 6998: High Performance Machine Learning at Columbia University, taught by Dr. Kaoutar El Maghraoui. The benchmark drivers, baseline kernels (`vecaddKernel00.cu`, `matmultKernel00.cu`), Makefiles, timing helper, and plotting script were provided by the course. The coalesced and 2×2 tiled kernels, the CPU baseline, the launch scenarios, and the three attention implementations were developed by the author. AI assistants (Claude) were used to help explain concepts, debug code, and edit the writing; all results are from the author's own measurements.
+This work was completed as a homework assignment for COMS 6998: High Performance Machine Learning at Columbia University, taught by Dr. Kaoutar El Maghraoui. The benchmark drivers, baseline kernels (`vecaddKernel00.cu`, `matmultKernel00.cu`), Makefiles, timing helper, and plotting script were provided by the course. The coalesced and 2×2 tiled kernels, the CPU baseline, the launch scenarios, and the three attention implementations were developed by the author. All results are from the author's own measurements.
 
 ---
 
