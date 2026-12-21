@@ -14,14 +14,7 @@ Four projects from COMS 6998: High Performance Machine Learning at Columbia Univ
 Every project folder has its code, its results, and a README with the same sections: Abstract, Experimental setup, Results, and Attribution.
 
 ## AI use
-
-AI assistants were used across these projects. All results are from the author's own runs.
-
-- **HW1:** ChatGPT and Claude helped develop and review the benchmark, build, and plotting code, explain concepts, generate the report, and edit the writing.
-- **HW2:** Claude helped debug code, explain concepts, and draft and edit the written analysis.
-- **HW3:** Claude helped explain concepts, debug code, and edit the writing.
-- **HW4:** Claude guided the quantization functions, co-wrote the roofline, pruning, KV cache, paging, and scheduling functions, and helped draft the written analysis.
-
+AI tools were used extensively for drafting the written analysis, understanding concepts, solving code errors, and generating code. All results are from the author's own runs.
 ---
 
 *Nrushad Joshi, Columbia University*
