@@ -1,0 +1,155 @@
+diff --git a/src/scaffold/algorithms/batch.py b/src/scaffold/algorithms/batch.py
+index 3392f0c..42d86c2 100644
+--- a/src/scaffold/algorithms/batch.py
++++ b/src/scaffold/algorithms/batch.py
+@@ -17,6 +17,8 @@ added in earlier rounds.
+ 
+ from __future__ import annotations
+ 
++# added
++import time
+ from typing import Optional
+ 
+ import numpy as np
+@@ -80,6 +82,10 @@ def run(
+         )
+ 
+     workers = resolve_workers(workers)
++    # added: per-stage wall time in seconds
++    stage_s = {"backbone": 0.0, "setup": 0.0, "scoring": 0.0, "update": 0.0}
++    # added
++    t0 = time.perf_counter()
+     ctx = GrowthContext(
+         graph,
+         keep_ratio=keep_ratio,
+@@ -89,6 +95,8 @@ def run(
+         seed=seed,
+         backbone_options=backbone_options,
+     )
++    # added
++    stage_s["backbone"] = time.perf_counter() - t0
+     trace = {"added_edge_ids": [], "addition_round_sizes": []} if return_trace else {}
+     if graph.num_edges == 0 or ctx.remaining_budget <= 0:
+         return ctx.finish(
+@@ -104,6 +112,8 @@ def run(
+             **trace,
+         )
+ 
++    # added
++    t0 = time.perf_counter()
+     node_labels = assign_clusters(graph, clusters, method=cluster_method, seed=seed)
+     edge_cluster = cluster_edges(graph, node_labels)
+     cluster_ids = np.unique(edge_cluster)
+@@ -123,6 +133,8 @@ def run(
+         workers=workers,
+         weighted_paths=weighted_paths,
+     )
++    # added
++    stage_s["setup"] = time.perf_counter() - t0
+ 
+     rounds = 0
+     sampled_total = 0
+@@ -148,7 +160,11 @@ def run(
+                 pool, graph.src, graph.dst, degree, sample_size, rng
+             )
+             # Only the scores are read here; skip building the path lists.
++            # added
++            t0 = time.perf_counter()
+             metrics = scorer.evaluate(batch, ctx.params, need_paths=False)
++            # added
++            stage_s["scoring"] += time.perf_counter() - t0
+             sampled_total += int(batch.size)
+             scored_total += int(batch.size)
+             mandatory_total += int(metrics["mandatory"].sum())
+@@ -169,7 +185,11 @@ def run(
+         added = ctx.add(chosen)
+         if added == 0:
+             break
++        # added
++        t0 = time.perf_counter()
+         scorer.add_edges(chosen)
++        # added
++        stage_s["update"] += time.perf_counter() - t0
+         if return_trace:
+             trace["added_edge_ids"].extend(chosen.tolist())
+             trace["addition_round_sizes"].append(int(chosen.size))
+@@ -193,6 +213,8 @@ def run(
+         mandatory_candidates=mandatory_total,
+         score_scope="sampled_batch",
+         selection="sampled_topk",
++        # added: per-stage times
++        stage_s=stage_s,
+         weighted_paths=scorer.weighted_paths,
+         workers=workers,
+         **trace,
+diff --git a/src/scaffold/api.py b/src/scaffold/api.py
+index 636a9db..b4ea568 100644
+--- a/src/scaffold/api.py
++++ b/src/scaffold/api.py
+@@ -177,6 +177,7 @@ def batch(
+     backbone=DEFAULT_BACKBONE,
+     seed=None,
+     target_ratio: Optional[float] = None,
++    device: str = "cpu",
+     **kwargs,
+ ) -> ScaffoldResult:
+     """SCAFFOLD-Batch -- sampled batches with current-support scoring.
+@@ -199,10 +200,20 @@ def batch(
+     Keep ``add_per_round < sample_size`` so scoring affects the result.
+     ``weighted_paths=None`` uses Dijkstra for weighted inputs; ``False`` uses
+     BFS/hop lengths. Dilation always divides by the candidate edge weight.
++
++    ``device="cuda"`` builds the backbone and scores candidates on the GPU
++    (unweighted graphs only); ``block_size`` sets the threads per block.
+     """
+     keep_ratio = _resolve_keep_ratio(keep_ratio, target_ratio)
+     graph, params, kwargs = _prepare(G, kwargs)
+-    mask, metadata = _batch.run(
++    if device == "cuda":
++        # Imported here so CPU use never needs PyCUDA or cuGraph.
++        from .algorithms import batch_gpu as _batch_gpu
++
++        runner = _batch_gpu.run
++    else:
++        runner = _batch.run
++    mask, metadata = runner(
+         graph, keep_ratio=keep_ratio, num_edges=num_edges,
+         backbone=backbone, params=params, seed=seed, **kwargs,
+     )
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 0adbfac..a32997a 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -2,6 +2,9 @@
+ 
+ from __future__ import annotations
+ 
++import functools
++import os
++
+ import numpy as np
+ import pytest
+ 
+@@ -34,6 +37,22 @@ requires_matplotlib = pytest.mark.skipif(
+ ALL_METHODS = ("greedy", "heap", "batch", "fast", "sample")
+ GREEDY_METHODS = ("greedy", "heap", "batch", "fast")
+ 
++# GPU: SCAFFOLD_DEVICE=cuda reruns every existing Batch test on batch_gpu.
++# Tests call scaffold.batch(...) or scaffold.sparsify(method="batch") without a
++# device, so wrap batch to default to device="cuda" in both places.
++if os.environ.get("SCAFFOLD_DEVICE") == "cuda":
++    import scaffold.api as _api
++
++    _cpu_batch = _api.batch
++
++    @functools.wraps(_cpu_batch)
++    def _cuda_batch(*args, **kwargs):
++        kwargs.setdefault("device", "cuda")
++        return _cpu_batch(*args, **kwargs)
++
++    _api.METHODS["batch"] = _cuda_batch   # scaffold.sparsify(method="batch")
++    scaffold.batch = _cuda_batch          # scaffold.batch(...)
++
+ 
+ @pytest.fixture
+ def grid():
