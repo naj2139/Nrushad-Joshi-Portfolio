@@ -1,0 +1,16 @@
+====================================================================================================
+Part 2: Size sweep (PyOpenCL), E = 64, blocks_per_sm = 6
+====================================================================================================
+[nvidia-smi before] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 46, 29.05 W
+N=     1024 | naive 1.126e-05/3.757e-04s (   1.1 GB/s) | privatized 1.328e-05/4.017e-04s (   0.9 GB/s) | cpu 4.838e-05 s   (kernel/total)
+N=     4096 | naive 1.434e-05/3.955e-04s (   3.4 GB/s) | privatized 1.229e-05/4.022e-04s (   4.0 GB/s) | cpu 2.122e-04 s   (kernel/total)
+N=    16384 | naive 2.150e-05/4.177e-04s (   9.1 GB/s) | privatized 1.229e-05/4.437e-04s (  16.0 GB/s) | cpu 8.222e-04 s   (kernel/total)
+N=    65536 | naive 5.120e-05/5.953e-04s (  15.4 GB/s) | privatized 1.440e-05/5.903e-04s (  54.6 GB/s) | cpu 3.454e-03 s   (kernel/total)
+N=   262144 | naive 1.823e-04/1.416e-03s (  17.3 GB/s) | privatized 2.970e-05/1.268e-03s ( 105.9 GB/s) | cpu 1.519e-02 s   (kernel/total)
+N=  1048576 | naive 6.881e-04/3.973e-03s (  18.3 GB/s) | privatized 7.578e-05/3.137e-03s ( 166.1 GB/s) | cpu 6.806e-02 s   (kernel/total)
+N=  4194304 | naive 2.714e-03/1.555e-02s (  18.5 GB/s) | privatized 2.621e-04/1.271e-02s ( 192.0 GB/s) | cpu 3.357e-01 s   (kernel/total)
+N= 16777216 | naive 1.082e-02/1.055e-01s (  18.6 GB/s) | privatized 1.235e-03/9.591e-02s ( 163.0 GB/s) | cpu 1.646e+00 s   (kernel/total)
+[nvidia-smi after] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 47, 28.42 W
+
+Plot saved as 'bench_opencl.png' - include it in your report.
+

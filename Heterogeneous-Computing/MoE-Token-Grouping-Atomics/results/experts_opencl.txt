@@ -1,0 +1,14 @@
+====================================================================================================
+Part 3: Number-of-experts sweep (PyOpenCL), N = 4194304, blocks_per_sm = 6
+====================================================================================================
+[nvidia-smi before] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 47, 28.66 W
+E=   8 | naive 2.049e-03/1.476e-02s | privatized 6.547e-05/1.251e-02s   (kernel/total)
+E=  16 | naive 1.982e-03/1.531e-02s | privatized 9.421e-05/1.270e-02s   (kernel/total)
+E=  32 | naive 2.119e-03/1.479e-02s | privatized 1.720e-04/1.298e-02s   (kernel/total)
+E=  64 | naive 2.714e-03/1.570e-02s | privatized 2.611e-04/1.323e-02s   (kernel/total)   <-- profiling shape
+E= 128 | naive 1.875e-03/1.408e-02s | privatized 2.857e-04/1.309e-02s   (kernel/total)
+E= 256 | naive 2.501e-03/1.507e-02s | privatized 3.932e-04/1.337e-02s   (kernel/total)
+[nvidia-smi after] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 47, 30.01 W
+
+Plot saved as 'experts_opencl.png' - include it in your report.
+

@@ -1,0 +1,57 @@
+==PROF== Connected to process 47022 (/usr/bin/python3.10)
+==PROF== Profiling "count_naive" - 0: 0%....50%....100% - 1 pass
+==PROF== Profiling "scatter_naive" - 1: 0%....50%....100% - 1 pass
+==PROF== Profiling "count_privatized" - 2: 0%....50%....100% - 1 pass
+==PROF== Profiling "scatter_privatized" - 3: 0%....50%....100% - 1 pass
+====================================================================================================
+NSight Compute profiling run: N=4194304, E=64, blocks_per_sm=6, 58 SMs
+        compulsory bytes = 50,331,648
+====================================================================================================
+ID 0+1  naive      (count_naive + scatter_naive)          : kernel 3.909740e-01 s   total 4.036614e-01 s
+ID 2+3  privatized (count_privatized + scatter_privatized): kernel 2.202330e-02 s   total 3.613715e-02 s
+
+These timings are taken while NSight Compute is attached. Use the
+E = 64 row of -m experts, run WITHOUT ncu, as your event timings.
+
+==PROF== Disconnected from process 47022
+[47022] python3.10@127.0.0.1
+  count_naive (16384, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    ----------------------------------------- ----------- ------------
+    Metric Name                               Metric Unit Metric Value
+    ----------------------------------------- ----------- ------------
+    sm__sass_inst_executed_op_global_atom.sum        inst            0
+    sm__sass_inst_executed_op_global_red.sum         inst       131072
+    sm__sass_inst_executed_op_shared_atom.sum        inst            0
+    ----------------------------------------- ----------- ------------
+
+  scatter_naive (16384, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    ----------------------------------------- ----------- ------------
+    Metric Name                               Metric Unit Metric Value
+    ----------------------------------------- ----------- ------------
+    sm__sass_inst_executed_op_global_atom.sum        inst       131072
+    sm__sass_inst_executed_op_global_red.sum         inst            0
+    sm__sass_inst_executed_op_shared_atom.sum        inst            0
+    ----------------------------------------- ----------- ------------
+
+  count_privatized (348, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    ----------------------------------------- ----------- ------------
+    Metric Name                               Metric Unit Metric Value
+    ----------------------------------------- ----------- ------------
+    sm__sass_inst_executed_op_global_atom.sum        inst            0
+    sm__sass_inst_executed_op_global_red.sum         inst          696
+    sm__sass_inst_executed_op_shared_atom.sum        inst       131072
+    ----------------------------------------- ----------- ------------
+
+  scatter_privatized (16384, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    ----------------------------------------- ----------- ------------
+    Metric Name                               Metric Unit Metric Value
+    ----------------------------------------- ----------- ------------
+    sm__sass_inst_executed_op_global_atom.sum        inst        32768
+    sm__sass_inst_executed_op_global_red.sum         inst            0
+    sm__sass_inst_executed_op_shared_atom.sum        inst       131072
+    ----------------------------------------- ----------- ------------
+

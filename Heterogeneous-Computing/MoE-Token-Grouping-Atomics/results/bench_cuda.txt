@@ -1,0 +1,16 @@
+====================================================================================================
+Part 2: Size sweep (PyCUDA), E = 64, blocks_per_sm = 6
+====================================================================================================
+[nvidia-smi before] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 44, 28.51 W
+N=     1024 | naive 6.144e-05/2.969e-04s (   0.2 GB/s) | privatized 8.806e-05/4.057e-04s (   0.1 GB/s) | cpu 4.662e-05 s   (kernel/total)
+N=     4096 | naive 5.939e-05/2.913e-04s (   0.8 GB/s) | privatized 6.042e-05/2.970e-04s (   0.8 GB/s) | cpu 2.030e-04 s   (kernel/total)
+N=    16384 | naive 6.758e-05/3.313e-04s (   2.9 GB/s) | privatized 6.042e-05/3.297e-04s (   3.3 GB/s) | cpu 8.288e-04 s   (kernel/total)
+N=    65536 | naive 1.014e-04/5.117e-04s (   7.8 GB/s) | privatized 6.656e-05/4.754e-04s (  11.8 GB/s) | cpu 3.504e-03 s   (kernel/total)
+N=   262144 | naive 2.079e-04/1.280e-03s (  15.1 GB/s) | privatized 5.734e-05/1.130e-03s (  54.9 GB/s) | cpu 1.556e-02 s   (kernel/total)
+N=  1048576 | naive 7.558e-04/3.655e-03s (  16.6 GB/s) | privatized 1.382e-04/2.909e-03s (  91.0 GB/s) | cpu 6.799e-02 s   (kernel/total)
+N=  4194304 | naive 2.816e-03/1.216e-02s (  17.9 GB/s) | privatized 3.400e-04/9.694e-03s ( 148.0 GB/s) | cpu 3.359e-01 s   (kernel/total)
+N= 16777216 | naive 1.093e-02/5.264e-02s (  18.4 GB/s) | privatized 1.332e-03/4.319e-02s ( 151.1 GB/s) | cpu 1.658e+00 s   (kernel/total)
+[nvidia-smi after] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 45, 28.12 W
+
+Plot saved as 'bench_cuda.png' - include it in your report.
+

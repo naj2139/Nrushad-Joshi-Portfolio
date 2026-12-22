@@ -1,0 +1,16 @@
+====================================================================================================
+Part 4: Grid-size sweep (PyOpenCL), N = 4194304, E = 64, 58 SMs
+====================================================================================================
+[nvidia-smi before] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 47, 28.86 W
+naive                              | kernel 2.714e-03 s
+privatized blocks_per_sm=  1 (   58 work-groups, 72315.6 assignments per work-group) | kernel 2.959e-04 s
+privatized blocks_per_sm=  2 (  116 work-groups, 36157.8 assignments per work-group) | kernel 2.744e-04 s
+privatized blocks_per_sm=  4 (  232 work-groups, 18078.9 assignments per work-group) | kernel 2.642e-04 s
+privatized blocks_per_sm=  8 (  464 work-groups,  9039.4 assignments per work-group) | kernel 2.652e-04 s
+privatized blocks_per_sm= 16 (  928 work-groups,  4519.7 assignments per work-group) | kernel 2.642e-04 s
+privatized blocks_per_sm= 32 ( 1856 work-groups,  2259.9 assignments per work-group) | kernel 2.662e-04 s
+privatized blocks_per_sm= 64 ( 3712 work-groups,  1129.9 assignments per work-group) | kernel 2.744e-04 s
+[nvidia-smi after] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 47, 29.79 W
+
+Plot saved as 'grid_opencl.png' - include it in your report.
+

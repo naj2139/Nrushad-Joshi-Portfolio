@@ -1,0 +1,18 @@
+====================================================================================================
+Part 1: Correctness tests (PyOpenCL)
+        counts must equal np.bincount; sorted_idx must be a permutation grouped by expert
+====================================================================================================
+[PASS] worked_example               naive: PASS   priv_b1: PASS   priv_b6: PASS   priv_b64: PASS
+[PASS] n1_e1                        naive: PASS   priv_b1: PASS   priv_b6: PASS   priv_b64: PASS
+[PASS] n1_e256                      naive: PASS   priv_b1: PASS   priv_b6: PASS   priv_b64: PASS
+[PASS] n255_e8                      naive: PASS   priv_b1: PASS   priv_b6: PASS   priv_b64: PASS
+[PASS] n257_e7                      naive: PASS   priv_b1: PASS   priv_b6: PASS   priv_b64: PASS
+[PASS] n100_e256                    naive: PASS   priv_b1: PASS   priv_b6: PASS   priv_b64: PASS
+[PASS] n100003_e64                  naive: PASS   priv_b1: PASS   priv_b6: PASS   priv_b64: PASS
+[PASS] n4194304_e64                 naive: PASS   priv_b1: PASS   priv_b6: PASS   priv_b64: PASS
+[PASS] n33554432_e256               naive: PASS   priv_b1: PASS   priv_b6: PASS   priv_b64: PASS
+[PASS] one_hot_expert_n10000_e64    naive: PASS   priv_b1: PASS   priv_b6: PASS   priv_b64: PASS
+[PASS] router_t4096_k8_e128         naive: PASS   priv_b1: PASS   priv_b6: PASS   priv_b64: PASS
+----------------------------------------------------------------------------------------------------
+All correctness tests PASSED.
+

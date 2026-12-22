@@ -1,0 +1,16 @@
+====================================================================================================
+Part 4: Grid-size sweep (PyCUDA), N = 4194304, E = 64, 58 SMs
+====================================================================================================
+[nvidia-smi before] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 46, 28.68 W
+naive                              | kernel 2.789e-03 s
+privatized blocks_per_sm=  1 (   58 blocks, 72315.6 assignments per block) | kernel 3.696e-04 s
+privatized blocks_per_sm=  2 (  116 blocks, 36157.8 assignments per block) | kernel 3.543e-04 s
+privatized blocks_per_sm=  4 (  232 blocks, 18078.9 assignments per block) | kernel 3.348e-04 s
+privatized blocks_per_sm=  8 (  464 blocks,  9039.4 assignments per block) | kernel 3.389e-04 s
+privatized blocks_per_sm= 16 (  928 blocks,  4519.7 assignments per block) | kernel 3.378e-04 s
+privatized blocks_per_sm= 32 ( 1856 blocks,  2259.9 assignments per block) | kernel 3.400e-04 s
+privatized blocks_per_sm= 64 ( 3712 blocks,  1129.9 assignments per block) | kernel 3.533e-04 s
+[nvidia-smi after] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 46, 29.19 W
+
+Plot saved as 'grid_cuda.png' - include it in your report.
+

@@ -1,0 +1,14 @@
+====================================================================================================
+Part 3: Number-of-experts sweep (PyCUDA), N = 4194304, blocks_per_sm = 6
+====================================================================================================
+[nvidia-smi before] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 46, 29.02 W
+E=   8 | naive 2.173e-03/1.220e-02s | privatized 1.587e-04/9.773e-03s   (kernel/total)
+E=  16 | naive 2.072e-03/1.162e-02s | privatized 1.802e-04/9.744e-03s   (kernel/total)
+E=  32 | naive 2.211e-03/1.181e-02s | privatized 2.519e-04/9.703e-03s   (kernel/total)
+E=  64 | naive 2.794e-03/1.265e-02s | privatized 3.389e-04/1.010e-02s   (kernel/total)   <-- profiling shape
+E= 128 | naive 1.951e-03/1.141e-02s | privatized 3.625e-04/9.824e-03s   (kernel/total)
+E= 256 | naive 2.584e-03/1.211e-02s | privatized 4.690e-04/9.893e-03s   (kernel/total)
+[nvidia-smi after] NVIDIA L4, 2040 MHz, 2040 MHz, 6251 MHz, 46, 29.96 W
+
+Plot saved as 'experts_cuda.png' - include it in your report.
+
