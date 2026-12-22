@@ -10,7 +10,7 @@ Solves Project Euler #43 — finding permutations of digits where overlapping 3-
 ### [Contacts](./Contacts)
 Solves the HackerRank Data Structures "Contacts" problem — a trie-based lookup supporting prefix counting and whole-word search over a set of contact names.
 **Highlights:** trie (prefix tree) construction, O(prefix length) prefix-count queries, shared sentinel node for end-of-word marking.
-### [MathExpr](./MathExpr)
+### [MathExpr](./MathExpression)
 Finds the shortest sequence of "multiply by 2" / "divide by 3" (integer division) operations needed to reach a target integer starting from 1, using breadth-first search over the operation space.
 **Highlights:** BFS-based shortest-path search, visited-state tracking to avoid infinite cycles, guaranteed-shortest operation sequence.
 ## Getting Started
