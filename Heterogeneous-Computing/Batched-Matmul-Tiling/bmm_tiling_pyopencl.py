@@ -463,7 +463,7 @@ def make_test_cases():
     rng = np.random.default_rng(4750)
     tests = []
 
-    # The worked example straight out of the assignment text.
+    # Small worked example.
     A = np.array([[[1, 2, 3], [4, 5, 6]],
                   [[1, 0, 0], [0, 1, 0]]], dtype=np.float32)
     B = np.array([[[1, 0], [0, 1], [1, 1]],

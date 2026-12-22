@@ -7,7 +7,7 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
-// Part-C problem: one head of scaled dot-product attention.
+// Problem: one head of scaled dot-product attention.
 //
 //   Q, K, V each have shape (N, d), row-major, double precision.
 //   S = scale * Q * K^T          (N x N), scale = 1 / sqrt(d)

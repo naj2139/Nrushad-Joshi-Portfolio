@@ -42,7 +42,7 @@ All code, outputs, and the full analysis are in the [notebook](distilbert_profil
    pip install transformers==4.46.3 datasets==3.1.0 accelerate==1.1.1 matplotlib
    ```
 3. Run all cells. The tokenizer and the 300-row IMDB sample (`data/tiny_imdb.jsonl`) are downloaded on first run if they are not present locally.
-4. The profiler trace is written to `traces/hw2_c4_trace.json`. Open it in [Perfetto](https://ui.perfetto.dev) or `chrome://tracing`.
+4. The profiler trace is written to `traces/training_step_trace.json`. Open it in [Perfetto](https://ui.perfetto.dev) or `chrome://tracing`.
 
 ### Models and data
 

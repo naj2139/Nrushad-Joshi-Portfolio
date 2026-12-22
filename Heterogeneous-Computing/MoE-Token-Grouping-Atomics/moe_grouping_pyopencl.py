@@ -594,7 +594,7 @@ def make_test_cases():
     rng = np.random.default_rng(4750)
     tests = []
 
-    # The worked example straight out of the assignment text.
+    # Small worked example.
     tests.append(("worked_example",
                   np.array([2, 0, 2, 1, 0, 2], dtype=np.int32), 3))
     tests.append(("n1_e1", np.array([0], dtype=np.int32), 1))
