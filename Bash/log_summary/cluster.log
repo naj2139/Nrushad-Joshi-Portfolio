@@ -1,0 +1,12 @@
+2026-12-22 08:01 node01 INFO slurmd job 1001 started
+2026-12-22 08:03 node02 ERROR lustre mount timeout
+2026-12-22 08:05 node03 WARN gpu temperature 84C
+2026-12-22 08:07 node02 ERROR lustre mount timeout
+2026-12-22 08:09 node01 INFO slurmd job 1001 done
+2026-12-22 08:12 node04 ERROR gpu device not found
+2026-12-22 08:15 node03 ERROR gpu memory error
+2026-12-22 08:18 node02 WARN slurmd high load
+2026-12-22 08:20 node01 INFO slurmd job 1002 started
+2026-12-22 08:22 node02 ERROR slurmd not responding
+2026-12-22 08:25 node04 WARN lustre slow write
+2026-12-22 08:30 node03 INFO slurmd job 1003 started
